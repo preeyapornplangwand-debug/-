@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidScreening(data, screeningId) {
+      return data.keys().hasAll([
+          'id', 'candidateName', 'position', 'channel', 'phone', 'email',
+          'status', 'comment', 'screeningDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'candidateName', 'position', 'channel', 'phone', 'email',
+          'status', 'comment', 'screeningDate', 'sentToDept', 'recordedBy', 'interviewId', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == screeningId && isValidId(data.id)
+        && data.candidateName is string && data.candidateName.size() >= 1 && data.candidateName.size() <= 200
+        && data.position is string && data.position.size() >= 1 && data.position.size() <= 200
+        && data.channel is string && data.channel.size() <= 150
+        && data.phone is string && data.phone.size() <= 50
+        && data.email is string && data.email.size() <= 200
+        && data.status is string && data.status in ['passed', 'failed']
+        && data.comment is string && data.comment.size() <= 2000
+        && data.screeningDate is string && data.screeningDate.size() >= 8 && data.screeningDate.size() <= 20
+        && (!('sentToDept' in data) || (data.sentToDept is string && data.sentToDept in ['not_sent', 'sent', 'sent_not_interested']))
+        && (!('recordedBy' in data) || (data.recordedBy is string && data.recordedBy.size() <= 150))
+        && (!('interviewId' in data) || (data.interviewId is string && data.interviewId.size() <= 128))
+        && data.createdAt is string && data.createdAt.size() <= 50
+        && data.updatedAt is string && data.updatedAt.size() <= 50;
+    }
+
+    match /interviews/{interviewId} {
+      allow read, write: if true;
+    }
+    match /settings/{settingId} {
+      allow read, write: if true;
+    }
+    match /vacancies/{vacancyId} {
+      allow read, write: if true;
+    }
+    match /screenings/{screeningId} {
+      allow get: if isValidId(screeningId);
+      allow list: if true;
+      allow create: if isValidId(screeningId) && isValidScreening(incoming(), screeningId);
+      allow update: if isValidId(screeningId)
+        && isValidScreening(incoming(), screeningId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'candidateName', 'position', 'channel', 'phone', 'email',
+          'status', 'comment', 'screeningDate', 'sentToDept', 'recordedBy', 'interviewId', 'updatedAt'
+        ]);
+      allow delete: if isValidId(screeningId);
+    }
+  }
+}

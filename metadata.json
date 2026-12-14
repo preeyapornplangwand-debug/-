@@ -1,0 +1,6 @@
+{
+  "name": "Interview Calendar & Summary Dashboard",
+  "description": "ระบบปฏิทินลงตารางนัดสัมภาษณ์ ตรวจสอบเวลาซ้ำซ้อน บันทึกผลการสัมภาษณ์ และแดชบอร์ดสรุปสถิติแบบเรียลไทม์ พร้อมส่งออกรายงาน Excel/PDF",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

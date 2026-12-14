@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "interviews": {
+      "title": "Interviews",
+      "description": "Interview appointments scheduled across departments",
+      "type": "object",
+      "properties": {
+        "candidateName": { "type": "string", "description": "Candidate full name" },
+        "position": { "type": "string", "description": "Job position" },
+        "department": { "type": "string", "description": "Department" },
+        "date": { "type": "string", "description": "Interview date in YYYY-MM-DD" },
+        "startTime": { "type": "string", "description": "Start time HH:mm" },
+        "endTime": { "type": "string", "description": "End time HH:mm" },
+        "interviewerName": { "type": "string", "description": "Interviewer name" },
+        "format": { "type": "string", "enum": ["onsite", "online"], "description": "Interview format" },
+        "locationOrLink": { "type": "string", "description": "Meeting room or link" },
+        "phone": { "type": "string", "description": "Candidate phone number" },
+        "email": { "type": "string", "description": "Candidate email" },
+        "notes": { "type": "string", "description": "General notes" },
+        "status": { "type": "string", "enum": ["pending", "passed", "comparing", "failed", "cancelled", "blacklist"], "description": "Interview status" },
+        "score": { "type": "number", "description": "Score / 100" },
+        "evaluationNotes": { "type": "string", "description": "Evaluation comments" },
+        "screeningId": { "type": "string", "description": "Linked applicant screening record ID", "maxLength": 128 },
+        "createdAt": { "type": "string", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "description": "Update timestamp" }
+      },
+      "required": ["candidateName", "position", "date", "startTime", "endTime", "interviewerName", "status"]
+    },
+    "settings": {
+      "title": "System Settings",
+      "description": "System-wide settings such as departments and interviewers lists",
+      "type": "object",
+      "properties": {
+        "departments": { "type": "array", "description": "Configured departments" },
+        "interviewers": { "type": "array", "description": "Configured interviewers" },
+        "updatedAt": { "type": "string", "description": "Last updated timestamp" }
+      },
+      "required": ["departments", "interviewers"]
+    },
+    "screenings": {
+      "title": "Applicant Screenings",
+      "description": "Pre-interview applicant resume screening records",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Document ID", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateName": { "type": "string", "description": "Candidate full name", "minLength": 1, "maxLength": 200 },
+        "position": { "type": "string", "description": "Applied position", "minLength": 1, "maxLength": 200 },
+        "channel": { "type": "string", "description": "Application source/channel", "maxLength": 150 },
+        "phone": { "type": "string", "description": "Candidate phone number", "maxLength": 50 },
+        "email": { "type": "string", "description": "Candidate email", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["passed", "failed"], "description": "Screening result status" },
+        "comment": { "type": "string", "description": "Screening comments/notes", "maxLength": 2000 },
+        "screeningDate": { "type": "string", "description": "Screening date YYYY-MM-DD", "minLength": 8, "maxLength": 20 },
+        "sentToDept": { "type": "string", "enum": ["not_sent", "sent", "sent_not_interested"], "description": "Department review forwarding status" },
+        "recordedBy": { "type": "string", "description": "Person who recorded the screening", "maxLength": 150 },
+        "interviewId": { "type": "string", "description": "Linked scheduled interview ID", "maxLength": 128 },
+        "createdAt": { "type": "string", "description": "Creation timestamp", "maxLength": 50 },
+        "updatedAt": { "type": "string", "description": "Update timestamp", "maxLength": 50 }
+      },
+      "required": ["id", "candidateName", "position", "channel", "phone", "email", "status", "comment", "screeningDate", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/interviews/{interviewId}": {
+      "schema": "interviews",
+      "description": "Collection of scheduled interviews"
+    },
+    "/settings/{settingId}": {
+      "schema": "settings",
+      "description": "System configuration documents"
+    },
+    "/screenings/{screeningId}": {
+      "schema": "screenings",
+      "description": "Collection of applicant screening records"
+    }
+  }
+}
